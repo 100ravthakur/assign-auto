@@ -2,6 +2,8 @@
 
 A full-stack RAG application where users sign up, upload PDF documents, and ask questions in plain language. Answers cite their sources so users can verify every claim.
 
+**Live demo:** https://frontend-gamma-jade-94kqdzhabf.vercel.app
+
 ## Quick Start
 
 ### Prerequisites
@@ -109,6 +111,18 @@ Open http://localhost:3000
 4. **Hallucination despite grounding** — Even with strict citation instructions, LLMs can still synthesize plausible-sounding answers that aren't in the sources. The citation UI helps users verify, but doesn't prevent the problem.
 
 5. **Rate limits** — Gemini's free tier has rate limits (15 RPM). At high volume, would need a paid tier or a different provider. Caching common queries would help.
+
+## Deployment
+
+The app is deployed on three free-tier services:
+
+| Service | Role | URL |
+|---------|------|-----|
+| **Vercel** | Next.js frontend | https://frontend-gamma-jade-94kqdzhabf.vercel.app |
+| **Render** | Express backend (Docker) | https://assign-auto.onrender.com |
+| **Neon** | PostgreSQL + pgvector | Managed (US East) |
+
+The backend runs in a `node:20-slim` Docker container (not Alpine — Alpine's musl libc breaks ONNX Runtime, which `@xenova/transformers` requires). Render's free tier sleeps after 15 min of inactivity; first request after sleep takes ~30s while the container boots and the embedding model loads.
 
 ## AI Setup
 
