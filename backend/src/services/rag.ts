@@ -58,18 +58,30 @@ export async function generateAnswer(
 Document excerpts:
 ${contextBlock}`;
 
-  const model = genAI.getGenerativeModel({ model: 'gemini-3.8-flash' });
+  const models = ['gemini-3.5-flash', 'gemini-2.5-flash', 'gemini-3.8-flash'];
 
-  const history = conversationHistory.map(m => ({
-    role: m.role === 'assistant' ? 'model' as const : 'user' as const,
-    parts: [{ text: m.content }],
-  }));
+  for (const modelName of models) {
+    try {
+      const model = genAI.getGenerativeModel({ model: modelName });
 
-  const chat = model.startChat({
-    history,
-    systemInstruction: { role: 'user', parts: [{ text: systemPrompt }] },
-  });
+      const history = conversationHistory.map(m => ({
+        role: m.role === 'assistant' ? 'model' as const : 'user' as const,
+        parts: [{ text: m.content }],
+      }));
 
-  const result = await chat.sendMessage(query);
-  return result.response.text();
+      const chat = model.startChat({
+        history,
+        systemInstruction: { role: 'user', parts: [{ text: systemPrompt }] },
+      });
+
+      const result = await chat.sendMessage(query);
+      return result.response.text();
+    } catch (err: unknown) {
+      const status = (err as { status?: number }).status;
+      if (status === 503 || status === 429 || status === 404) continue;
+      throw err;
+    }
+  }
+
+  throw new Error('All Gemini models are currently unavailable. Please try again later.');
 }
