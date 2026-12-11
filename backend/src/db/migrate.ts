@@ -38,7 +38,7 @@ async function migrate() {
         content TEXT NOT NULL,
         page_number INTEGER,
         chunk_index INTEGER NOT NULL,
-        embedding vector(1536),
+        embedding vector(384),
         created_at TIMESTAMP DEFAULT NOW()
       )
     `);

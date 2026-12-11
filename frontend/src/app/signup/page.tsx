@@ -36,41 +36,41 @@ export default function SignupPage() {
     <div className="flex min-h-full items-center justify-center px-4">
       <div className="w-full max-w-md space-y-8">
         <div className="text-center">
-          <h1 className="text-3xl font-bold tracking-tight">DocChat</h1>
-          <p className="mt-2 text-gray-600">Create an account to get started</p>
+          <h1 className="text-4xl font-bold tracking-tight text-[#2d2419]">DocChat</h1>
+          <p className="mt-2 text-[#5a4a35]">Create an account to get started</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 rounded-xl bg-white p-8 shadow-sm ring-1 ring-gray-200">
+        <form onSubmit={handleSubmit} className="glass-strong space-y-5 rounded-2xl p-8">
           {error && (
-            <div className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</div>
+            <div className="rounded-xl bg-red-500/10 p-3 text-sm text-red-800 backdrop-blur-sm">{error}</div>
           )}
 
           <div>
-            <label htmlFor="name" className="block text-sm font-medium text-gray-700">Name</label>
+            <label htmlFor="name" className="block text-sm font-medium text-[#3d2e1c]">Name</label>
             <input
               id="name"
               type="text"
               required
               value={name}
               onChange={e => setName(e.target.value)}
-              className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="glass-input mt-1 block w-full rounded-xl px-4 py-2.5 text-sm"
             />
           </div>
 
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700">Email</label>
+            <label htmlFor="email" className="block text-sm font-medium text-[#3d2e1c]">Email</label>
             <input
               id="email"
               type="email"
               required
               value={email}
               onChange={e => setEmail(e.target.value)}
-              className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="glass-input mt-1 block w-full rounded-xl px-4 py-2.5 text-sm"
             />
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-gray-700">Password</label>
+            <label htmlFor="password" className="block text-sm font-medium text-[#3d2e1c]">Password</label>
             <input
               id="password"
               type="password"
@@ -78,21 +78,21 @@ export default function SignupPage() {
               minLength={8}
               value={password}
               onChange={e => setPassword(e.target.value)}
-              className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="glass-input mt-1 block w-full rounded-xl px-4 py-2.5 text-sm"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            className="btn-accent w-full rounded-xl px-4 py-2.5 text-sm font-medium"
           >
             {loading ? 'Creating account...' : 'Create account'}
           </button>
 
-          <p className="text-center text-sm text-gray-600">
+          <p className="text-center text-sm text-[#5a4a35]">
             Already have an account?{' '}
-            <Link href="/login" className="font-medium text-blue-600 hover:text-blue-500">Sign in</Link>
+            <Link href="/login" className="font-medium text-[#8b6f47] hover:text-[#6d5636]">Sign in</Link>
           </p>
         </form>
       </div>

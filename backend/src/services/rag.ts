@@ -1,8 +1,8 @@
-import Anthropic from '@anthropic-ai/sdk';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 import { pool } from '../db/pool';
 import { generateEmbedding } from './embeddings';
 
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
 
 interface RetrievedChunk {
   content: string;
@@ -58,21 +58,18 @@ export async function generateAnswer(
 Document excerpts:
 ${contextBlock}`;
 
-  const messages: Anthropic.MessageParam[] = [
-    ...conversationHistory.map(m => ({
-      role: m.role as 'user' | 'assistant',
-      content: m.content,
-    })),
-    { role: 'user', content: query },
-  ];
+  const model = genAI.getGenerativeModel({ model: 'gemini-3.8-flash' });
 
-  const response = await anthropic.messages.create({
-    model: 'claude-sonnet-4-20250514',
-    max_tokens: 1024,
-    system: systemPrompt,
-    messages,
+  const history = conversationHistory.map(m => ({
+    role: m.role === 'assistant' ? 'model' as const : 'user' as const,
+    parts: [{ text: m.content }],
+  }));
+
+  const chat = model.startChat({
+    history,
+    systemInstruction: { role: 'user', parts: [{ text: systemPrompt }] },
   });
 
-  const textBlock = response.content.find(b => b.type === 'text');
-  return textBlock?.text || 'Unable to generate a response.';
+  const result = await chat.sendMessage(query);
+  return result.response.text();
 }

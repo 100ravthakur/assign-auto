@@ -7,8 +7,7 @@ A full-stack RAG application where users sign up, upload PDF documents, and ask 
 ### Prerequisites
 - Node.js 20+
 - Docker (for PostgreSQL + pgvector)
-- OpenAI API key (for embeddings)
-- Anthropic API key (for answer generation)
+- Gemini API key (free — get one at https://aistudio.google.com/apikey)
 
 ### One-command start
 
@@ -18,7 +17,7 @@ cd chat-with-docs
 
 # 2. Set up API keys
 cp .env.example .env
-# Edit .env with your OPENAI_API_KEY and ANTHROPIC_API_KEY
+# Edit .env with your GEMINI_API_KEY (free from https://aistudio.google.com/apikey)
 
 # 3. Start everything
 ./start.sh        # Linux/Mac
@@ -55,16 +54,16 @@ Open http://localhost:3000
 2. Backend saves the file and creates a document record (status: `processing`)
 3. Background job extracts text from the PDF using `pdf-parse`
 4. Text is split into overlapping chunks (~800 chars with 200 char overlap)
-5. Each chunk is embedded using OpenAI `text-embedding-3-small`
+5. Each chunk is embedded locally using `all-MiniLM-L6-v2` (no API key needed)
 6. Chunks + embeddings are stored in PostgreSQL with pgvector
 7. Document status changes to `ready`
 
 ### Chat Flow
 1. User asks a question in the Chat page
-2. Question is embedded using the same model
+2. Question is embedded locally using the same model
 3. pgvector finds the top 6 most similar chunks (filtered by `user_id`)
 4. Chunks are assembled into a context block with source metadata
-5. Claude generates an answer, citing sources inline as `[Source N]`
+5. Gemini generates an answer, citing sources inline as `[Source N]`
 6. Answer + source metadata are saved and displayed with expandable citations
 
 ### Data Model
@@ -81,8 +80,8 @@ Open http://localhost:3000
 | Decision | Why |
 |----------|-----|
 | **pgvector over Pinecone/Qdrant** | Single database for everything. Simpler ops, one `docker compose up`. Good enough for the document volumes a single user handles. |
-| **text-embedding-3-small** | 3x cheaper than ada-002, comparable quality. 1536 dimensions is a good balance of accuracy and speed. |
-| **Claude for generation** | Best at following citation instructions and not hallucinating beyond the provided context. |
+| **Local embeddings (all-MiniLM-L6-v2)** | Runs locally via `@xenova/transformers`. No API key needed, free, and fast. 384 dimensions is compact but effective for document retrieval. |
+| **Gemini Flash for generation** | Free tier with generous limits. Good at following citation instructions. No credit card required. |
 | **Sentence-boundary chunking with overlap** | Preserves semantic coherence better than fixed-character splits. Overlap prevents information loss at chunk boundaries. |
 | **Background processing** | Users see immediate upload confirmation. Status polling shows when processing completes. |
 | **JWT auth (not OAuth)** | Minimal complexity for a v1. No third-party dependencies. Easy to add OAuth later. |
@@ -109,7 +108,7 @@ Open http://localhost:3000
 
 4. **Hallucination despite grounding** — Even with strict citation instructions, LLMs can still synthesize plausible-sounding answers that aren't in the sources. The citation UI helps users verify, but doesn't prevent the problem.
 
-5. **Cost at scale** — Every question requires an embedding call + an LLM call. At high volume, this gets expensive. Caching common queries would help.
+5. **Rate limits** — Gemini's free tier has rate limits (15 RPM). At high volume, would need a paid tier or a different provider. Caching common queries would help.
 
 ## AI Setup
 

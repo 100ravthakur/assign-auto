@@ -77,7 +77,6 @@ export default function ChatPage() {
     try {
       const res = await chatApi.sendMessage(convId, userMsg.content);
       setMessages(prev => [...prev, res.message]);
-      // Refresh conversation list to get updated titles
       chatApi.listConversations().then(r => setConversations(r.conversations));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to send message');
@@ -87,28 +86,28 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="flex h-full">
+    <div className="flex h-full gap-4">
       {/* Sidebar */}
-      <div className="flex w-64 flex-col border-r bg-white">
+      <div className="glass flex w-64 shrink-0 flex-col rounded-2xl">
         <div className="p-3">
           <button
             onClick={handleNewChat}
-            className="w-full rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700"
+            className="btn-accent w-full rounded-xl px-3 py-2.5 text-sm font-medium"
           >
             + New Chat
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto px-2 pb-2">
           {conversations.map(conv => (
             <div
               key={conv.id}
-              className={`group flex cursor-pointer items-center gap-2 px-3 py-2.5 text-sm hover:bg-gray-100 ${activeConv === conv.id ? 'bg-blue-50 text-blue-700' : 'text-gray-700'}`}
+              className={`group flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2.5 text-sm transition-all ${activeConv === conv.id ? 'bg-white/40 text-[#2d2419] font-medium' : 'text-[#3d2e1c] hover:bg-white/20'}`}
               onClick={() => setActiveConv(conv.id)}
             >
               <span className="flex-1 truncate">{conv.title}</span>
               <button
                 onClick={e => { e.stopPropagation(); handleDeleteConv(conv.id); }}
-                className="hidden text-gray-400 hover:text-red-600 group-hover:block"
+                className="hidden rounded-lg p-0.5 text-[#8b6f47]/50 hover:text-red-700 group-hover:block"
               >
                 &times;
               </button>
@@ -118,35 +117,37 @@ export default function ChatPage() {
       </div>
 
       {/* Chat area */}
-      <div className="flex flex-1 flex-col">
+      <div className="glass flex flex-1 flex-col rounded-2xl">
         {error && (
-          <div className="border-b bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>
+          <div className="mx-4 mt-3 rounded-xl bg-red-500/10 px-4 py-2 text-sm text-red-800">{error}</div>
         )}
 
         <div className="flex-1 overflow-y-auto p-6">
           {messages.length === 0 ? (
-            <div className="flex h-full flex-col items-center justify-center text-center text-gray-500">
-              <svg className="mb-4 h-16 w-16 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
-              </svg>
-              <h3 className="text-lg font-medium text-gray-900">Ask anything about your documents</h3>
-              <p className="mt-1 max-w-sm text-sm">Upload documents first, then ask questions here. Answers include citations showing where the information came from.</p>
+            <div className="flex h-full flex-col items-center justify-center text-center">
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#8b6f47]/10">
+                <svg className="h-8 w-8 text-[#8b6f47]/60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                </svg>
+              </div>
+              <h3 className="mt-4 text-lg font-semibold text-[#2d2419]">Ask anything about your documents</h3>
+              <p className="mt-1 max-w-sm text-sm text-[#5a4a35]">Upload documents first, then ask questions here. Answers include citations showing where the information came from.</p>
             </div>
           ) : (
-            <div className="mx-auto max-w-3xl space-y-6">
+            <div className="mx-auto max-w-3xl space-y-4">
               {messages.map(msg => (
                 <div key={msg.id} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-[80%] rounded-2xl px-4 py-3 ${msg.role === 'user' ? 'bg-blue-600 text-white' : 'bg-white shadow-sm ring-1 ring-gray-200'}`}>
+                  <div className={`max-w-[80%] rounded-2xl px-4 py-3 ${msg.role === 'user' ? 'btn-accent' : 'glass-strong'}`}>
                     <p className="whitespace-pre-wrap text-sm">{msg.content}</p>
                     {msg.sources && msg.sources.length > 0 && (
-                      <div className="mt-3 border-t border-gray-100 pt-3">
-                        <p className="mb-1.5 text-xs font-medium text-gray-500">Sources:</p>
+                      <div className="mt-3 border-t border-[#8b6f47]/10 pt-3">
+                        <p className="mb-1.5 text-xs font-semibold text-[#5a4a35]">Sources:</p>
                         <div className="space-y-1.5">
                           {msg.sources.map((src, i) => (
-                            <div key={i} className="rounded-lg bg-gray-50 p-2 text-xs">
-                              <span className="font-medium text-gray-700">{src.document}</span>
-                              <span className="text-gray-500"> — Page {src.page}</span>
-                              <p className="mt-0.5 text-gray-500 line-clamp-2">{src.excerpt}</p>
+                            <div key={i} className="rounded-xl bg-white/30 p-2.5 text-xs backdrop-blur-sm">
+                              <span className="font-medium text-[#2d2419]">{src.document}</span>
+                              <span className="text-[#5a4a35]"> — Page {src.page}</span>
+                              <p className="mt-0.5 text-[#5a4a35] line-clamp-2">{src.excerpt}</p>
                             </div>
                           ))}
                         </div>
@@ -157,11 +158,11 @@ export default function ChatPage() {
               ))}
               {sending && (
                 <div className="flex justify-start">
-                  <div className="rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-gray-200">
+                  <div className="glass-strong rounded-2xl px-5 py-4">
                     <div className="flex items-center gap-1.5">
-                      <div className="h-2 w-2 animate-bounce rounded-full bg-gray-400" style={{ animationDelay: '0ms' }} />
-                      <div className="h-2 w-2 animate-bounce rounded-full bg-gray-400" style={{ animationDelay: '150ms' }} />
-                      <div className="h-2 w-2 animate-bounce rounded-full bg-gray-400" style={{ animationDelay: '300ms' }} />
+                      <div className="h-2 w-2 animate-bounce rounded-full bg-[#8b6f47]" style={{ animationDelay: '0ms' }} />
+                      <div className="h-2 w-2 animate-bounce rounded-full bg-[#8b6f47]" style={{ animationDelay: '150ms' }} />
+                      <div className="h-2 w-2 animate-bounce rounded-full bg-[#8b6f47]" style={{ animationDelay: '300ms' }} />
                     </div>
                   </div>
                 </div>
@@ -172,20 +173,20 @@ export default function ChatPage() {
         </div>
 
         {/* Input */}
-        <form onSubmit={handleSend} className="border-t bg-white p-4">
+        <form onSubmit={handleSend} className="border-t border-white/20 p-4">
           <div className="mx-auto flex max-w-3xl gap-3">
             <input
               type="text"
               value={input}
               onChange={e => setInput(e.target.value)}
               placeholder="Ask a question about your documents..."
-              className="flex-1 rounded-xl border border-gray-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="glass-input flex-1 rounded-xl px-4 py-2.5 text-sm"
               disabled={sending}
             />
             <button
               type="submit"
               disabled={!input.trim() || sending}
-              className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+              className="btn-accent rounded-xl px-5 py-2.5 text-sm font-medium"
             >
               Send
             </button>

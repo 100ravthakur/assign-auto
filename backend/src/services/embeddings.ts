@@ -1,27 +1,28 @@
-import OpenAI from 'openai';
+import { Pipeline, pipeline } from '@xenova/transformers';
 
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+let extractor: Pipeline | null = null;
+
+async function getExtractor(): Promise<Pipeline> {
+  if (!extractor) {
+    extractor = await pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2');
+  }
+  return extractor;
+}
 
 export async function generateEmbedding(text: string): Promise<number[]> {
-  const response = await openai.embeddings.create({
-    model: 'text-embedding-3-small',
-    input: text,
-  });
-  return response.data[0].embedding;
+  const ext = await getExtractor();
+  const output = await ext(text, { pooling: 'mean', normalize: true });
+  return Array.from(output.data as Float32Array);
 }
 
 export async function generateEmbeddings(texts: string[]): Promise<number[][]> {
-  const batchSize = 100;
-  const allEmbeddings: number[][] = [];
+  const ext = await getExtractor();
+  const results: number[][] = [];
 
-  for (let i = 0; i < texts.length; i += batchSize) {
-    const batch = texts.slice(i, i + batchSize);
-    const response = await openai.embeddings.create({
-      model: 'text-embedding-3-small',
-      input: batch,
-    });
-    allEmbeddings.push(...response.data.map(d => d.embedding));
+  for (const text of texts) {
+    const output = await ext(text, { pooling: 'mean', normalize: true });
+    results.push(Array.from(output.data as Float32Array));
   }
 
-  return allEmbeddings;
+  return results;
 }
