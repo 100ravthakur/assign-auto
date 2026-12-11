@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import ReactMarkdown from 'react-markdown';
 import { chat as chatApi, Conversation, Message } from '@/lib/api';
 
 export default function ChatPage() {
@@ -138,7 +139,13 @@ export default function ChatPage() {
               {messages.map(msg => (
                 <div key={msg.id} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                   <div className={`max-w-[80%] rounded-2xl px-4 py-3 ${msg.role === 'user' ? 'btn-accent' : 'glass-strong'}`}>
-                    <p className="whitespace-pre-wrap text-sm">{msg.content}</p>
+                    {msg.role === 'user' ? (
+                      <p className="whitespace-pre-wrap text-sm">{msg.content}</p>
+                    ) : (
+                      <div className="prose prose-sm max-w-none text-sm text-[#2d2419] prose-headings:text-[#2d2419] prose-headings:font-semibold prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0.5 prose-strong:text-[#2d2419] prose-code:text-[#5a4a35] prose-code:bg-white/30 prose-code:rounded prose-code:px-1 prose-pre:bg-white/20 prose-pre:rounded-xl">
+                        <ReactMarkdown>{msg.content}</ReactMarkdown>
+                      </div>
+                    )}
                     {msg.sources && msg.sources.length > 0 && (
                       <div className="mt-3 border-t border-[#8b6f47]/10 pt-3">
                         <p className="mb-1.5 text-xs font-semibold text-[#5a4a35]">Sources:</p>
